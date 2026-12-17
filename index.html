@@ -1611,6 +1611,17 @@ src="https://www.facebook.com/tr?id=836798669110822&ev=PageView&noscript=1"
     background:radial-gradient(circle at 40% 35%,rgba(139,92,246,.45),rgba(79,110,247,.12) 45%,transparent 70%);filter:blur(28px)}
   @media (max-width:899px){.hv-card .t{font-size:12.5px}.hv-card{gap:10px}}
   .hv-card>div{min-width:0}
+
+  /* Mobile hero spacing: content-driven height, no auto-distributed empty space */
+  @media (max-width:599px){
+    .hv{min-height:0;}
+    .hv-inner{flex:initial;}
+    .hv-body{flex:initial;}
+    .hv-sub{margin-bottom:12px;}
+    .hv-cards{margin-top:8px;margin-bottom:12px;gap:8px;}
+    .hv-card{padding:11px;}
+    .hv-btn{margin-bottom:10px;}
+  }
 </style>
 </head>
 <body>
