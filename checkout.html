@@ -2,7 +2,7 @@
 <html lang="ru"><head><title>Оплата, клуб Таргет Лидер</title>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <!-- Meta Pixel: тот же, что на главной. Работает только на targetleader.ru -->
 <script>
 const LIVE=/(^|\.)targetleader\.ru$/.test(location.hostname);
@@ -29,7 +29,7 @@ fbq('track','PageView');
     <form id="form" novalidate>
       <h2>Ваши данные</h2>
       <label class="f">Почта<input id="email" type="email" autocomplete="email" inputmode="email" placeholder="name@mail.com" aria-describedby="e1"><span class="hint warn">Важно: проверьте, что почта написана правильно. По ней мы проверим платёж и откроем доступ, на неё же придёт чек</span><span class="err" id="e1"></span></label>
-      <label class="f">Телефон<input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+375 29 123 45 67" aria-describedby="e4"><span class="hint">С кодом страны: +7, +375, +48. Нужен платёжному сервису</span><span class="err" id="e4"></span></label>
+      <div class="f"><label for="phone">Телефон</label><div class="tel"><span class="cc"><span id="ccShow" aria-hidden="true"></span><select id="cc" aria-label="Страна и код телефона"></select></span><input id="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="telHint e4"></div><span class="hint" id="telHint"></span><span class="err" id="e4"></span></div>
       <label class="f">Telegram<input id="tg" type="text" autocomplete="off" autocapitalize="none" placeholder="@username" aria-describedby="e2"><span class="hint">Необязательно. Поможет нам быстрее вас найти</span><span class="err" id="e2"></span></label>
       <label class="agree"><input type="checkbox" id="ok" aria-describedby="e3"><span>Принимаю <a href="https://batraev.payform.ru/rest/school/getPublicOffer?offerId=95954" target="_blank" rel="noopener">договор оферты</a> и даю <a href="https://docs.google.com/document/d/1-e4qwWfdUEEbhTlGa7hSbUUWWHls0tbIf8HO-G6VfXk/edit?tab=t.0" target="_blank" rel="noopener">согласие на обработку данных</a></span></label>
       <span class="err" id="e3"></span>
@@ -54,11 +54,96 @@ let usd=18.16; // 1490 ₽ в долларах; запасная сумма по
 for(const k of ['email','phone','tg']){$(k).value=mem.get(k)||'';$(k).addEventListener('input',()=>{mem.set(k,$(k).value.trim());err(k,'')})}
 $('ok').addEventListener('change',()=>err('ok',''));
 function err(k,t){$({email:'e1',tg:'e2',ok:'e3',phone:'e4'}[k]).textContent=t;$(k).setAttribute('aria-invalid',t?'true':'false')}
-// приводит номер к виду +79991234567; пустая строка, если номер с ошибкой
-function phone(){
-  const v=$('phone').value.trim();let d=v.replace(/\D/g,'');
-  if(v[0]!=='+'){if(/^8[1-79]\d{9}$/.test(d))d='7'+d.slice(1);else if(!/^(7\d{10}|375\d{9})$/.test(d))return ''}
-  return /^[1-9]\d{9,14}$/.test(d)?'+'+d:''}
+// Телефон: страна выбирается флажком, код подставляется сам. Строка: флаг, название, код, сколько цифр без кода, пример
+const CC=Object.fromEntries(`KZ|Казахстан|7|10|701 234 56 78
+BY|Беларусь|375|9|29 123 45 67
+RU|Россия|7|10|912 345 67 89
+AT|Австрия|43|10-13|664 123 4567
+AZ|Азербайджан|994|9|50 123 45 67
+AM|Армения|374|8|91 23 45 67
+BE|Бельгия|32|9|470 12 34 56
+BG|Болгария|359|8-9|88 123 4567
+GB|Великобритания|44|10|7400 123456
+HU|Венгрия|36|9|20 123 4567
+DE|Германия|49|10-11|1512 3456789
+GR|Греция|30|10|691 234 5678
+GE|Грузия|995|9|555 12 34 56
+DK|Дания|45|8|32 12 34 56
+IL|Израиль|972|9|50 234 5678
+IE|Ирландия|353|9|85 012 3456
+ES|Испания|34|9|612 34 56 78
+IT|Италия|39|9-10|312 345 6789
+CY|Кипр|357|8|96 123456
+KG|Кыргызстан|996|9|700 123 456
+LV|Латвия|371|8|21 234 567
+LT|Литва|370|8|612 34567
+MD|Молдова|373|8|621 12 345
+NL|Нидерланды|31|9|6 12345678
+NO|Норвегия|47|8|406 12 345
+AE|ОАЭ|971|9|50 123 4567
+PL|Польша|48|9|512 345 678
+PT|Португалия|351|9|912 345 678
+RO|Румыния|40|9|712 034 567
+RS|Сербия|381|8-9|60 1234567
+SK|Словакия|421|9|912 123 456
+SI|Словения|386|8|31 234 567
+US|США и Канада|1|10|201 555 0123
+TJ|Таджикистан|992|9|91 712 3456
+TR|Турция|90|10|501 234 56 78
+UZ|Узбекистан|998|9|91 234 56 78
+UA|Украина|380|9|50 123 4567
+FI|Финляндия|358|7-10|41 2345678
+FR|Франция|33|9|6 12 34 56 78
+HR|Хорватия|385|8-9|92 123 4567
+ME|Черногория|382|8|67 622 901
+CZ|Чехия|420|9|601 123 456
+CH|Швейцария|41|9|78 123 45 67
+SE|Швеция|46|9|70 123 45 67
+EE|Эстония|372|7-8|5123 4567`.split('\n').map(l=>{const [k,n,c,d,ex]=l.split('|'),[lo,hi=lo]=d.split('-');return [k,{n,c,lo:+lo,hi:+hi,d,ex}]}));
+const flag=k=>String.fromCodePoint(...[...k].map(c=>127397+c.charCodeAt(0)));
+$('cc').innerHTML='<option value="">Выберите страну</option>'+Object.entries(CC).map(([k,o])=>'<option value="'+k+'">'+flag(k)+' '+o.n+' +'+o.c+'</option>').join('')+'<option value="x">🌍 Другая страна</option>';
+// страна по часовому поясу устройства, человек может поменять
+const ZONE={KZ:/Almaty|Qyzylorda|Qostanay|Aqt|Atyrau|Oral/,BY:/Minsk/,RU:/Moscow|Kaliningrad|Samara|Volgograd|Saratov|Astrakhan|Ulyanovsk|Kirov|Simferopol|Yekaterinburg|Omsk|Novosibirsk|Barnaul|Tomsk|Novokuznetsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Vladivostok|Magadan|Sakhalin|Kamchatka|Anadyr/,PL:/Warsaw/,DE:/Berlin|Busingen/,LT:/Vilnius/,LV:/Riga/,EE:/Tallinn/,CZ:/Prague/,ES:/Madrid|Canary/,IT:/Rome/,FR:/Paris/,PT:/Lisbon/,GB:/London/,UA:/Kiev|Kyiv/,MD:/Chisinau/,GE:/Tbilisi/,AM:/Yerevan/,AZ:/Baku/,UZ:/Tashkent|Samarkand/,KG:/Bishkek/,TJ:/Dushanbe/,TR:/Istanbul/,RS:/Belgrade/,ME:/Podgorica/,CY:/Nicosia/,IL:/Jerusalem|Tel_Aviv/,AE:/Dubai/,NL:/Amsterdam/,AT:/Vienna/};
+const fits=(k,d)=>k=='KZ'?/^7\d{9}$/.test(d):k=='RU'?/^9\d{9}$/.test(d):k=='BY'?/^(25|29|33|44)\d{7}$/.test(d):d.length>=CC[k].lo&&d.length<=CC[k].hi;
+// разбирает номер, как бы его ни написали: с плюсом, с 8, с 7, без кода. Возвращает {k:страна, d:цифры без кода} или null
+function tel(){
+  let v=$('phone').value.trim(),d=v.replace(/\D/g,''),k=$('cc').value;
+  if(v[0]=='+'||/^00/.test(d)){
+    if(v[0]!='+')d=d.slice(2);
+    if(/^8[79]\d{9}$/.test(d))d='7'+d.slice(1); // «+8 701…»
+    for(const x in CC)if(d.startsWith(CC[x].c)){
+      let n=d.slice(CC[x].c.length);if(n[0]=='0'&&x!='IT')n=n.slice(1);
+      if(fits(x,n))return {k:x,d:n}}
+    if(['KZ','RU','BY'].includes(k)&&fits(k,d))return {k,d}; // плюс поставили, а код забыли
+    return Object.values(CC).some(o=>d.startsWith(o.c))||!/^[1-9]\d{8,14}$/.test(d)?null:{k:'x',d}}
+  if(k=='x')return /^[1-9]\d{8,14}$/.test(d)?{k,d}:null;
+  if(!k)return null;
+  if(k=='KZ'||k=='RU'){
+    if(/^[78]\d{10}$/.test(d))d=d.slice(1);
+    return fits('KZ',d)?{k:'KZ',d}:fits('RU',d)?{k:'RU',d}:null}
+  const c=CC[k].c;
+  if(k=='BY'&&/^80\d{9}$/.test(d))d=d.slice(2);
+  if(d.startsWith(c)&&d.length>CC[k].hi)d=d.slice(c.length);
+  if((d[0]=='0'&&k!='IT')||(k=='LT'&&/^8\d{8}$/.test(d)))d=d.slice(1);
+  return fits(k,d)?{k,d}:null}
+const full=t=>'+'+(t.k=='x'?'':CC[t.k].c)+t.d;
+const phone=()=>{const t=tel();return t?full(t):''};
+const nice=t=>{const g=t.k=='BY'?[2,3,2,2]:[3,3,2,2,5];let i=0;return g.map(n=>t.d.slice(i,i+=n)).filter(Boolean).join(' ')};
+function showTel(){
+  const k=$('cc').value,o=CC[k],t=tel();
+  $('ccShow').textContent=o?flag(k)+' +'+o.c:k=='x'?'🌍 +':'Страна';
+  $('phone').placeholder=o?o.ex:k=='x'?'код страны и номер':'номер телефона';
+  $('telHint').textContent=t?'Ваш номер: '+(t.k=='x'?'+':'+'+CC[t.k].c+' ')+nice(t):o?'Код +'+o.c+' уже стоит, введите номер без него':k=='x'?'Введите номер вместе с кодом страны':'Выберите страну слева и введите номер'}
+// когда человек закончил ввод, приводим поле к одному виду: страна слева, номер без кода справа
+function fixTel(){const t=tel();if(t){$('cc').value=t.k;$('phone').value=nice(t);mem.set('cc',t.k);mem.set('phone',$('phone').value)}showTel()}
+function telError(){
+  const v=$('phone').value.trim(),k=$('cc').value,o=CC[k];
+  return !v?'Укажите номер телефона':v[0]=='+'?'Проверьте номер: в нём не хватает цифр или есть лишние':!k?'Выберите страну слева от номера':k=='x'?'Введите номер вместе с кодом страны':'Проверьте номер: '+o.n+', после +'+o.c+' должно быть '+o.d+' цифр, например '+o.ex}
+{const z=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}})(),old=mem.get('cc');
+ $('cc').value=old&&(CC[old]||old=='x')?old:Object.keys(ZONE).find(k=>ZONE[k].test(z))||''}
+$('cc').addEventListener('change',()=>{mem.set('cc',$('cc').value);err('phone','');showTel();$('phone').focus()});
+$('phone').addEventListener('input',showTel);$('phone').addEventListener('change',fixTel);
+fixTel();
 // данные уходят в теле запроса, а не в адресе страницы
 // адреса возврата. Ключ отличает возврат из платёжного сервиса от захода на «Спасибо» по прямой ссылке;
 // это не защита от подделки, оплату всё равно проверяем в кабинете
@@ -109,7 +194,7 @@ $('askNo').onclick=()=>{$('ask').close();document.querySelector('[data-m="1"]').
 function valid(){
   const v=$('email').value.trim(),bad=[];
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){err('email',v?'Проверьте почту, в ней ошибка':'Укажите почту, на неё придёт чек');bad.push('email')}
-  if(!phone()){err('phone',$('phone').value.trim()?'Проверьте номер: он начинается с + и кода страны':'Укажите номер телефона');bad.push('phone')}
+  fixTel();if(!phone()){err('phone',telError());bad.push('phone')}
   if(!$('ok').checked){err('ok','Поставьте галочку, чтобы продолжить');bad.push('ok')}
   if(bad[0])$(bad[0]).focus();
   return !bad.length}
