@@ -6,6 +6,8 @@
 <!-- Meta Pixel: тот же, что на главной. Работает только на targetleader.ru -->
 <script>
 const LIVE=/(^|\.)targetleader\.ru$/.test(location.hostname);
+// адрес без .html в строке браузера; файл на сайте открывается и так, и так
+if(LIVE&&/\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.slice(0,-5)+location.search+location.hash);
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];if(!LIVE)return;t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','836798669110822');
 fbq('track','PageView');
@@ -148,7 +150,7 @@ fixTel();
 // адреса возврата. Ключ отличает возврат из платёжного сервиса от захода на «Спасибо» по прямой ссылке;
 // это не защита от подделки, оплату всё равно проверяем в кабинете
 const key=s=>{let h=7;for(const c of 'tl|'+s)h=(h*31+c.charCodeAt(0))>>>0;return h.toString(36)};
-const page=(name,params)=>{const u=new URL(name,location.href.split(/[?#]/)[0]);u.search=new URLSearchParams(params);return u.href};
+const page=(name,params)=>{const u=new URL(LIVE?name.replace(/\.html$/,''):name,location.href.split(/[?#]/)[0]);u.search=new URLSearchParams(params);return u.href};
 const okUrl=m=>m==1?page('spasibo.html',{o:order(),k:key(order())}):page('spasibo.html',{k:key('robo')});
 // номер заказа для Prodamus, виден в письме об оплате в «дополнительных данных». У Робокассы берём её собственный номер. После успешной оплаты следующий заказ получает новый
 function order(){
