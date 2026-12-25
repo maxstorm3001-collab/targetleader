@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru"><head><title>Спасибо, клуб Таргет Лидер</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<!-- Meta Pixel: тот же, что на главной. Работает только на targetleader.ru -->
+<script>
+const LIVE=/(^|\.)targetleader\.ru$/.test(location.hostname);
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];if(!LIVE)return;t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','836798669110822');
+</script>
+</head><body>
+<header class="top"><a class="logo" href="https://targetleader.ru/">ТАРГЕТ ЛИДЕР</a></header>
+<main class="card thanks">
+  <div class="tick" aria-hidden="true">✓</div>
+  <h1 id="h">Спасибо! Остался один шаг</h1>
+  <p id="lead">Напишите нам в Telegram, и мы откроем доступ в клуб.</p>
+  <p class="order" id="orderBox" hidden>Номер вашего заказа<b id="order"></b></p>
+  <ol class="steps">
+    <li id="s1">Нажмите кнопку ниже и отправьте готовое сообщение. Номер заказа в нём уже есть.</li>
+    <li>Мы вручную проверим платёж в платёжном сервисе по номеру заказа и почте.</li>
+    <li>Когда увидим оплату, пришлём ссылку в клуб: в течение 2 часов, с 10:00 до 22:00 по Москве.</li>
+  </ol>
+  <a class="btn" id="go" target="_blank" rel="noopener">Получить доступ в клуб</a>
+  <p class="note">Чек придёт на вашу почту. Если его нет, проверьте папку «Спам».<br>Telegram не открылся? Напишите <a href="https://t.me/tut_target" target="_blank" rel="noopener">@tut_target</a>.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const key=s=>{let h=7;for(const c of 'tl|'+s)h=(h*31+c.charCodeAt(0))>>>0;return h.toString(36)};
+const mem={get(k){try{return localStorage.getItem('tl_'+k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem('tl_'+k,v)}catch(e){}}};
+const q=new URLSearchParams(location.search),o=q.get('o')||'',k=q.get('k'),inv=(q.get('InvId')||'').replace(/\D/g,'');
+let n='',ok=false;
+if(o&&k===key(o)){ok=true;n=o}                       // Prodamus: номер приходит в адресе, работает и в другом браузере
+else if(k===key('robo')){ok=true;if(inv)n='ROBO-'+inv}   // Робокасса: её номер из колонки «№ заказа» в кабинете
+if(ok){mem.set('pending','');if(mem.get('order')&&n.endsWith(mem.get('order')))mem.set('paid',mem.get('order'))}
+let msg='Здравствуйте! Оплата доступа в клуб «Таргет Лидер» на 30 дней. Номер заказа: '+n;
+if(ok&&n){$('order').textContent=n;$('orderBox').hidden=false}
+else if(!ok){
+  $('h').textContent='Доступ в клуб';
+  $('lead').textContent='Уже оплатили? Напишите нам, мы проверим платёж и откроем доступ.';
+  $('s1').textContent='Нажмите кнопку ниже и допишите в сообщение почту, на которую пришёл чек.';
+  document.querySelector('.tick').hidden=true;
+  msg='Здравствуйте! Оплата доступа в клуб «Таргет Лидер» на 30 дней. Моя почта из чека: '}
+// человек вернулся сам, без кнопки сервиса, и сказал, что оплатил: оплата не подтверждена, покупку в пиксель не отправляем
+if(!ok&&q.get('c')==='robo'){
+  $('h').textContent='Проверим вашу оплату';
+  $('lead').textContent='Напишите нам в Telegram. Мы найдём платёж и откроем доступ в клуб.';
+  const mail=mem.get('email');
+  $('s1').textContent='Нажмите кнопку ниже и допишите в сообщение почту, которую указали при оплате'+(mail?': '+mail:'')+'.';
+  msg='Здравствуйте! Я оплатил доступ в клуб «Таргет Лидер» на 30 дней через Робокассу. Моя почта: '}
+// то же для Prodamus: номер заказа наш, он уже известен
+const savedOrder=mem.get('order');
+if(!ok&&q.get('c')==='prodamus'){
+  const num=savedOrder?'PRODAMUS-'+savedOrder:'';
+  $('h').textContent='Проверим вашу оплату';
+  $('lead').textContent='Напишите нам в Telegram. Мы найдём платёж и откроем доступ в клуб.';
+  if(num){$('order').textContent=num;$('orderBox').hidden=false;$('s1').textContent='Нажмите кнопку ниже и отправьте готовое сообщение. Номер заказа в нём уже есть.'}
+  msg='Здравствуйте! Я оплатил доступ в клуб «Таргет Лидер» на 30 дней через Prodamus. '+(num?'Номер заказа: '+num:'Моя почта: ')}
+if(ok&&!n){$('s1').textContent='Нажмите кнопку ниже и допишите в сообщение почту, на которую пришёл чек.';msg='Здравствуйте! Оплата доступа в клуб «Таргет Лидер» на 30 дней. Моя почта из чека: '}
+$('go').href='https://t.me/tut_target?text='+encodeURIComponent(msg);
+// единственное событие на странице: покупка, один раз на заказ
+const id=n||inv;
+// сумма в долларах: та же, что на странице оплаты; в другом браузере берём курс ЦБ заново, запасная сумма 18.16
+const buy=v=>fbq('track','Purchase',{value:v,currency:'USD'},id?{eventID:id}:{});
+if(ok&&!(id&&mem.get('sent')===id)){
+  mem.set('sent',id);
+  const saved=+mem.get('usd');
+  if(saved>0)buy(saved);
+  else Promise.race([
+    fetch('https://www.cbr-xml-daily.ru/daily_json.js').then(r=>r.json()).then(d=>Math.round(1490/(d.Valute.USD.Value/d.Valute.USD.Nominal)*100)/100),
+    new Promise((_,no)=>setTimeout(no,1500))]).then(v=>buy(v>0?v:18.16),()=>buy(18.16))}
+</script></body></html>
