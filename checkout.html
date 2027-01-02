@@ -20,6 +20,7 @@ ym(109984558,'init',{webvisor:true,clickmap:true,referrer:document.referrer,url:
 // шаги оплаты: цель + параметр визита (виден в отчёте «Параметры визитов» и без настройки целей)
 const step=(goal,text)=>{try{ym(109984558,'reachGoal',goal);ym(109984558,'params',{'Страница оплаты':text})}catch(e){}};
 </script>
+<style>.hint.once{color:var(--text);font-weight:600}@media(max-width:760px){.fx{border-bottom:0;padding-bottom:0}}</style>
 </head><body>
 <header class="top"><a class="logo" href="https://targetleader.ru/">ТАРГЕТ ЛИДЕР</a><a href="https://t.me/tut_target" target="_blank" rel="noopener">Помощь с оплатой</a></header>
 <main class="wrap">
@@ -28,11 +29,10 @@ const step=(goal,text)=>{try{ym(109984558,'reachGoal',goal);ym(109984558,'params
     <h2>30 дней в клубе</h2>
     <div class="price"><b><span class="usd-new">18</span>$</b><s><span class="usd-old">36</span>$</s></div>
     <p class="sale">Скидка 50% до конца января</p>
-    <p class="fx"><span id="fx">1490 ₽ ≈ 17 € · 8 100 ₸ · 54 BYN.</span> Банк спишет сумму в валюте вашей карты по своему курсу.</p>
+    <p class="fx">+ возможна комиссия за обмен валюты, она зависит от банка вашей страны</p>
     <ul class="list">
       <li>Чат с 100+ таргетологами</li><li>50+ связок по нишам</li><li>База знаний, скрипты и шаблоны</li><li>Еженедельные Zoom-разборы</li>
     </ul>
-    <p class="note">Разовый платёж, автосписаний нет.</p>
   </section>
   <section class="card">
     <div class="alert" id="fail" role="alert" hidden><b>Оплата не завершена</b><span id="failText"></span><button class="btn" type="button" id="retry"></button></div>
@@ -46,6 +46,7 @@ const step=(goal,text)=>{try{ym(109984558,'reachGoal',goal);ym(109984558,'params
       <div class="pay">
         <button class="btn" type="button" data-m="1"><span class="one">Оплатить</span><span class="two">Способ оплаты №1</span><small>Официальный сервис Prodamus<span class="two">. Карты СНГ и Европы</span></small></button>
         <button class="btn alt two" type="button" data-m="2">Способ оплаты №2<small>Официальный сервис Робокасса. Если первый не сработал</small></button>
+        <p class="hint after once">Разовый платёж, автосписаний нет</p>
         <p class="hint after"><span class="one">После оплаты нажмите</span><span class="two">При любом способе после оплаты нажмите</span> «Вернуться в магазин», чтобы получить доступ</p>
       </div>
     </form>
@@ -231,11 +232,9 @@ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
   $('fail').hidden=true;openForm(m)});
 // курс ЦБ РФ на сегодня; если источник недоступен, остаются цифры из текста страницы
 fetch('https://www.cbr-xml-daily.ru/daily_json.js').then(x=>x.json()).then(d=>{
-  const c=(k,step)=>{const v=d.Valute[k],n=Math.round(SUM/(v.Value/v.Nominal)/step)*step;if(!(n>0))throw 0;return n.toLocaleString('ru-RU',{useGrouping:'always'})};
   usd=Math.round(SUM/(d.Valute.USD.Value/d.Valute.USD.Nominal)*100)/100;mem.set('usd',usd);
   const n=Math.round(SUM/(d.Valute.USD.Value/d.Valute.USD.Nominal)); // как на главной
-  if(n>=5&&n<=60){document.querySelectorAll('.usd-new').forEach(e=>e.textContent=n);document.querySelector('.usd-old').textContent=n*2}
-  $('fx').textContent=SUM+' ₽ ≈ '+c('EUR',1)+' € · '+c('KZT',100)+' ₸ · '+c('BYN',1)+' BYN.'}).catch(()=>{});
+  if(n>=5&&n<=60){document.querySelectorAll('.usd-new').forEach(e=>e.textContent=n);document.querySelector('.usd-old').textContent=n*2}}).catch(()=>{});
 // сервис сам сообщил об отказе (?fail=): показываем ошибку. Вернулся кнопкой «Назад»: мог и оплатить, поэтому спрашиваем
 addEventListener('pageshow',()=>{
   const f=new URLSearchParams(location.search).get('fail'),m=f||mem.get('pending');
