@@ -174,7 +174,7 @@ const ROBO_CHEK=encodeURIComponent(JSON.stringify({items:[{name:'Доступ в
 function openForm(m){
   const email=$('email').value.trim();
   const [url,data]=m==1
-    ?['https://batraev.payform.ru/',{'products[0][name]':'Доступ в клуб ТАРГЕТ ЛИДЕР на 30 дней','products[0][price]':String(SUM),'products[0][quantity]':'1',customer_phone:phone(),customer_email:email,order_id:order(),customer_extra:'Заказ '+order()+(nick()&&', Telegram: @'+nick()),urlSuccess:okUrl(1),urlReturn:page(location.pathname,{fail:1}),do:'pay'}]
+    ?['https://batraev.payform.ru/',{'products[0][name]':'Доступ в клуб ТАРГЕТ ЛИДЕР на 30 дней','products[0][price]':String(SUM),'products[0][quantity]':'1',customer_phone:phone(),customer_email:email,order_id:order(),customer_extra:'Заказ '+order()+(nick()&&', Telegram: @'+nick()),urlSuccess:okUrl(1),urlReturn:page(location.pathname,{fail:1}),paid_content:'Оплата прошла! Нажмите «Вернуться в магазин», чтобы получить доступ в клуб.',do:'pay'}]
     :['https://auth.robokassa.ru/Merchant/Index.aspx',{MerchantLogin:'targetleader',OutSum:String(SUM),InvId:'',Description:'Доступ в клуб ТАРГЕТ ЛИДЕР на 30 дней',Culture:'ru',Encoding:'utf-8',Email:email,Receipt:ROBO_CHEK,
       SuccessUrl2:ROBO_HOST+'/spasibo.html?k='+key('robo'),SuccessUrl2Method:'GET',FailUrl2:ROBO_HOST+'/checkout.html?fail=2',FailUrl2Method:'GET',SignatureValue:ROBO_SIGN}];
   if(m==2&&window.Robokassa){openWindow(data);return}
