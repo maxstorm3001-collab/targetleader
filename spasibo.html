@@ -11,15 +11,21 @@ if(LIVE&&/\.html$/.test(location.pathname))history.replaceState(null,'',location
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];if(!LIVE)return;t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','836798669110822');
 </script>
+<!-- Яндекс.Метрика: тот же счётчик. Номер заказа и почта скрыты от записи, адрес уходит без параметров -->
+<script>
+window.ym=window.ym||function(){(ym.a=ym.a||[]).push(arguments)};ym.l=1*new Date();
+if(LIVE){const m=document.createElement('script');m.async=true;m.src='https://mc.yandex.ru/metrika/tag.js?id=109984558';document.head.append(m)}
+ym(109984558,'init',{webvisor:true,clickmap:true,referrer:document.referrer.split('?')[0],url:location.origin+location.pathname,accurateTrackBounce:true});
+</script>
 </head><body>
 <header class="top"><a class="logo" href="https://targetleader.ru/">ТАРГЕТ ЛИДЕР</a></header>
 <main class="card thanks">
   <div class="tick" aria-hidden="true">✓</div>
   <h1 id="h">Спасибо! Остался один шаг</h1>
   <p id="lead">Напишите нам в Telegram, и мы откроем доступ в клуб.</p>
-  <p class="order" id="orderBox" hidden>Номер вашего заказа<b id="order"></b></p>
+  <p class="order" id="orderBox" hidden>Номер вашего заказа<b id="order" class="ym-hide-content"></b></p>
   <ol class="steps">
-    <li id="s1">Нажмите кнопку ниже и отправьте готовое сообщение. Номер заказа в нём уже есть.</li>
+    <li id="s1" class="ym-hide-content">Нажмите кнопку ниже и отправьте готовое сообщение. Номер заказа в нём уже есть.</li>
     <li>Мы вручную проверим платёж в платёжном сервисе по номеру заказа и почте.</li>
     <li>Когда увидим оплату, пришлём ссылку в клуб: в течение 2 часов, с 10:00 до 22:00 по Москве.</li>
   </ol>
@@ -71,4 +77,13 @@ if(ok&&!(id&&mem.get('sent')===id)){
   else Promise.race([
     fetch('https://www.cbr-xml-daily.ru/daily_json.js').then(r=>r.json()).then(d=>Math.round(1490/(d.Valute.USD.Value/d.Valute.USD.Nominal)*100)/100),
     new Promise((_,no)=>setTimeout(no,1500))]).then(v=>buy(v>0?v:18.16),()=>buy(18.16))}
+</script>
+<script>
+// шаги для Метрики, на оплату и пиксель не влияют
+try{
+  const step=(goal,text)=>{ym(109984558,'reachGoal',goal);ym(109984558,'params',{'Страница оплаты':text})};
+  if(ok)step('pay_success','6. Оплатил и вернулся на «Спасибо»');
+  else if(q.get('c'))step('pay_says_paid','6. Сам ответил, что оплатил');
+  $('go').addEventListener('click',()=>step('pay_telegram','7. Нажал «Получить доступ» в Telegram'));
+}catch(e){}
 </script></body></html>
