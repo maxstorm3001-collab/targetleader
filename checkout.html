@@ -3,6 +3,8 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=2">
+<!-- сначала видна одна кнопка (Prodamus); вторая появляется, когда первая оплата не получилась (класс both) -->
+<style>body:not(.both) .two,body.both .one{display:none!important}.hint:empty{display:none}</style>
 <!-- Meta Pixel: тот же, что на главной. Работает только на targetleader.ru -->
 <script>
 const LIVE=/(^|\.)targetleader\.ru$/.test(location.hostname);
@@ -11,6 +13,12 @@ if(LIVE&&/\.html$/.test(location.pathname))history.replaceState(null,'',location
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];if(!LIVE)return;t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','836798669110822');
 fbq('track','PageView');
+// Метрика: тот же счётчик, что на главной. Введённое в поля не записывается (классы ym-disable-keys и ym-hide-content)
+window.ym=window.ym||function(){(ym.a=ym.a||[]).push(arguments)};ym.l=+new Date;
+if(LIVE){const k=document.createElement('script');k.async=true;k.src='https://mc.yandex.ru/metrika/tag.js?id=109984558';document.head.append(k)}
+ym(109984558,'init',{webvisor:true,clickmap:true,referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});
+// шаги оплаты: цель + параметр визита (виден в отчёте «Параметры визитов» и без настройки целей)
+const step=(goal,text)=>{try{ym(109984558,'reachGoal',goal);ym(109984558,'params',{'Страница оплаты':text})}catch(e){}};
 </script>
 </head><body>
 <header class="top"><a class="logo" href="https://targetleader.ru/">ТАРГЕТ ЛИДЕР</a><a href="https://t.me/tut_target" target="_blank" rel="noopener">Помощь с оплатой</a></header>
@@ -18,9 +26,9 @@ fbq('track','PageView');
   <h1>Оплата доступа в клуб</h1>
   <section class="card">
     <h2>30 дней в клубе</h2>
-    <div class="price"><b>1490 ₽</b><s>2990 ₽</s></div>
+    <div class="price"><b><span class="usd-new">18</span>$</b><s><span class="usd-old">36</span>$</s></div>
     <p class="sale">Скидка 50% до конца января</p>
-    <p class="fx"><strong id="fx">≈ 18 $ · 17 € · 8 400 ₸ · 55 BYN</strong>Цена в рублях. Банк спишет сумму в валюте вашей карты по своему курсу.</p>
+    <p class="fx"><span id="fx">1490 ₽ ≈ 17 € · 8 100 ₸ · 54 BYN.</span> Банк спишет сумму в валюте вашей карты по своему курсу.</p>
     <ul class="list">
       <li>Чат с 100+ таргетологами</li><li>50+ связок по нишам</li><li>База знаний, скрипты и шаблоны</li><li>Еженедельные Zoom-разборы</li>
     </ul>
@@ -30,24 +38,22 @@ fbq('track','PageView');
     <div class="alert" id="fail" role="alert" hidden><b>Оплата не завершена</b><span id="failText"></span><button class="btn" type="button" id="retry"></button></div>
     <form id="form" novalidate>
       <h2>Ваши данные</h2>
-      <label class="f">Почта<input id="email" type="email" autocomplete="email" inputmode="email" placeholder="name@mail.com" aria-describedby="e1"><span class="hint warn">Важно: проверьте, что почта написана правильно. По ней мы проверим платёж и откроем доступ, на неё же придёт чек</span><span class="err" id="e1"></span></label>
-      <div class="f"><label for="phone">Телефон</label><div class="tel"><span class="cc"><span id="ccShow" aria-hidden="true"></span><select id="cc" aria-label="Страна и код телефона"></select></span><input id="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="telHint e4"></div><span class="hint" id="telHint"></span><span class="err" id="e4"></span></div>
-      <label class="f">Telegram<input id="tg" type="text" autocomplete="off" autocapitalize="none" placeholder="@username" aria-describedby="e2"><span class="hint">Необязательно. Поможет нам быстрее вас найти</span><span class="err" id="e2"></span></label>
+      <label class="f">Почта<input id="email" class="ym-disable-keys" type="email" autocomplete="email" inputmode="email" placeholder="name@mail.com" aria-describedby="e1"><span class="hint warn">Важно: проверьте, что почта написана правильно. По ней мы проверим платёж и откроем доступ, на неё же придёт чек</span><span class="err" id="e1"></span></label>
+      <div class="f"><label for="phone">Телефон</label><div class="tel"><span class="cc"><span id="ccShow" aria-hidden="true"></span><select id="cc" aria-label="Страна и код телефона"></select></span><input id="phone" class="ym-disable-keys" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="telHint e4"></div><span class="hint ym-hide-content" id="telHint"></span><span class="err" id="e4"></span></div>
+      <label class="f">Telegram<input id="tg" class="ym-disable-keys" type="text" autocomplete="off" autocapitalize="none" placeholder="@username" aria-describedby="e2"><span class="err" id="e2"></span></label>
       <label class="agree"><input type="checkbox" id="ok" aria-describedby="e3"><span>Принимаю <a href="https://batraev.payform.ru/rest/school/getPublicOffer?offerId=95954" target="_blank" rel="noopener">договор оферты</a> и даю <a href="https://docs.google.com/document/d/1-e4qwWfdUEEbhTlGa7hSbUUWWHls0tbIf8HO-G6VfXk/edit?tab=t.0" target="_blank" rel="noopener">согласие на обработку данных</a></span></label>
       <span class="err" id="e3"></span>
       <div class="pay">
-        <p class="hint warn vpn">Если включён VPN, отключите его на время оплаты</p>
-        <button class="btn" type="button" data-m="1">Способ оплаты №1<small>Официальный сервис Prodamus. Карты СНГ и Европы</small></button>
-        <button class="btn alt" type="button" data-m="2">Способ оплаты №2<small>Официальный сервис Робокасса. Если первый не сработал</small></button>
-        <p class="hint after">При любом способе после оплаты нажмите «Вернуться в магазин», чтобы получить доступ</p>
+        <button class="btn" type="button" data-m="1"><span class="one">Оплатить</span><span class="two">Способ оплаты №1</span><small>Официальный сервис Prodamus<span class="two">. Карты СНГ и Европы</span></small></button>
+        <button class="btn alt two" type="button" data-m="2">Способ оплаты №2<small>Официальный сервис Робокасса. Если первый не сработал</small></button>
+        <p class="hint after"><span class="one">После оплаты нажмите</span><span class="two">При любом способе после оплаты нажмите</span> «Вернуться в магазин», чтобы получить доступ</p>
       </div>
-      <p class="note"><strong>Оплату принимают Prodamus и Робокасса.</strong> Это официальные и известные платёжные сервисы. Данные карты вы вводите на их защищённой странице, мы их не видим.</p>
     </form>
   </section>
 </main>
 <footer class="legal"><a href="https://docs.google.com/document/d/1jMtE5rllO-2p3aMcbTf669uG6roBb1_M5UmtZmpqd6U/edit?tab=t.0" target="_blank" rel="noopener">Политика конфиденциальности</a><a href="https://batraev.payform.ru/rest/school/getPublicOffer?offerId=95954" target="_blank" rel="noopener">Договор оферты</a></footer>
 <dialog id="ask" aria-labelledby="askT"><h2 id="askT">Вы успели оплатить?</h2><p>Вы вернулись со страницы оплаты, и мы не знаем, прошёл ли платёж. Если деньги списались, второй раз не платите.</p>
-<button class="btn" id="askYes">Да, я оплатил</button><button class="btn alt" id="askNo">Нет, попробовать ещё раз</button></dialog>
+<button class="btn" id="askYes">Да, я оплатил</button><button class="btn alt" id="askNo">Нет, не оплатил</button></dialog>
 <script>
 const $=id=>document.getElementById(id);
 const mem={get(k){try{return localStorage.getItem('tl_'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('tl_'+k,v)}catch(e){}}};
@@ -135,7 +141,7 @@ function showTel(){
   const k=$('cc').value,o=CC[k],t=tel();
   $('ccShow').textContent=o?flag(k)+' +'+o.c:k=='x'?'🌍 +':'Страна';
   $('phone').placeholder=o?o.ex:k=='x'?'код страны и номер':'номер телефона';
-  $('telHint').textContent=t?'Ваш номер: '+(t.k=='x'?'+':'+'+CC[t.k].c+' ')+nice(t):o?'Код +'+o.c+' уже стоит, введите номер без него':k=='x'?'Введите номер вместе с кодом страны':'Выберите страну слева и введите номер'}
+  $('telHint').textContent=t?'Ваш номер: '+(t.k=='x'?'+':'+'+CC[t.k].c+' ')+nice(t):o?'':k=='x'?'Введите номер вместе с кодом страны':'Выберите страну слева и введите номер'}
 // когда человек закончил ввод, приводим поле к одному виду: страна слева, номер без кода справа
 function fixTel(){const t=tel();if(t){$('cc').value=t.k;$('phone').value=nice(t);mem.set('cc',t.k);mem.set('phone',$('phone').value)}showTel()}
 function telError(){
@@ -190,9 +196,11 @@ function openWindow(data){
     location.href=okUrl(2)+(inv&&inv!='0'?'&InvId='+inv:'')}})}
 $('ask').addEventListener('cancel',e=>e.preventDefault());
 let asked=2;
-function ask(m){asked=m;$('ask').showModal()}
+function ask(m){step('pay_back','4. Вернулся со страницы оплаты: '+(m==1?'Prodamus':'Робокасса'));asked=m;$('ask').showModal()}
 $('askYes').onclick=()=>location.href=page('spasibo.html',{c:asked==1?'prodamus':'robo'});
-$('askNo').onclick=()=>{$('ask').close();document.querySelector('[data-m="1"]').scrollIntoView({block:'center'})};
+// показать второй способ. Запоминаем для этого заказа, чтобы кнопка не пропала после обновления страницы
+function showBoth(m){document.body.classList.add('both');mem.set('both',mem.get('order')||'1');setMain(m==1?2:1)}
+$('askNo').onclick=()=>{$('ask').close();step('pay_not_paid','5. Ответил, что не оплатил: '+(asked==1?'Prodamus':'Робокасса'));showBoth(asked);document.querySelector('[data-m="'+(asked==1?2:1)+'"]').scrollIntoView({block:'center'})};
 function valid(){
   const v=$('email').value.trim(),bad=[];
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){err('email',v?'Проверьте почту, в ней ошибка':'Укажите почту, на неё придёт чек');bad.push('email')}
@@ -201,20 +209,26 @@ function valid(){
   if(bad[0])$(bad[0]).focus();
   return !bad.length}
 function setMain(m){document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('alt',b.dataset.m!=m))}
-function showFail(m){const o=m==1?2:1;$('failText').textContent='Если платёж не прошёл, попробуйте способ оплаты №'+o+'. Данные заново вводить не нужно. Если деньги списались, не платите повторно, напишите нам.';$('retry').textContent='Оплатить способом №'+o;$('retry').onclick=()=>document.querySelector('[data-m="'+o+'"]').click();$('fail').hidden=false;setMain(o);$('fail').scrollIntoView({block:'center'})}
+function showFail(m){step('pay_fail','4. Оплата не прошла: '+(m==1?'Prodamus':'Робокасса'));const o=m==1?2:1;$('failText').textContent='Если платёж не прошёл, попробуйте способ оплаты №'+o+'. Данные заново вводить не нужно. Если деньги списались, не платите повторно, напишите нам.';$('retry').textContent='Оплатить способом №'+o;$('retry').onclick=()=>document.querySelector('[data-m="'+o+'"]').click();$('fail').hidden=false;showBoth(m);$('fail').scrollIntoView({block:'center'})}
+let started=false;
+$('form').addEventListener('input',()=>{if(!started){started=true;step('pay_form_start','1. Начал заполнять форму')}});
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
-  if(!valid())return;
+  if(!valid()){const f={e1:'почта',e4:'телефон',e3:'галочка'};step('pay_form_error','2. Ошибка в форме: '+Object.keys(f).filter(k=>$(k).textContent).map(k=>f[k]).join(', '));return}
   const m=+b.dataset.m;mem.set('pending',m);mem.set('pendingAt',Date.now());
   fbq('track','InitiateCheckout',{value:usd,currency:'USD'});
+  step(m==1?'pay_prodamus':'pay_robokassa','3. Перешёл к оплате: '+(m==1?'Prodamus':'Робокасса'));
   $('fail').hidden=true;openForm(m)});
 // курс ЦБ РФ на сегодня; если источник недоступен, остаются цифры из текста страницы
 fetch('https://www.cbr-xml-daily.ru/daily_json.js').then(x=>x.json()).then(d=>{
   const c=(k,step)=>{const v=d.Valute[k],n=Math.round(SUM/(v.Value/v.Nominal)/step)*step;if(!(n>0))throw 0;return n.toLocaleString('ru-RU',{useGrouping:'always'})};
   usd=Math.round(SUM/(d.Valute.USD.Value/d.Valute.USD.Nominal)*100)/100;mem.set('usd',usd);
-  $('fx').textContent='≈ '+c('USD',1)+' $ · '+c('EUR',1)+' € · '+c('KZT',100)+' ₸ · '+c('BYN',1)+' BYN'}).catch(()=>{});
+  const n=Math.round(SUM/(d.Valute.USD.Value/d.Valute.USD.Nominal)); // как на главной
+  if(n>=5&&n<=60){document.querySelectorAll('.usd-new').forEach(e=>e.textContent=n);document.querySelector('.usd-old').textContent=n*2}
+  $('fx').textContent=SUM+' ₽ ≈ '+c('EUR',1)+' € · '+c('KZT',100)+' ₸ · '+c('BYN',1)+' BYN.'}).catch(()=>{});
 // сервис сам сообщил об отказе (?fail=): показываем ошибку. Вернулся кнопкой «Назад»: мог и оплатить, поэтому спрашиваем
 addEventListener('pageshow',()=>{
   const f=new URLSearchParams(location.search).get('fail'),m=f||mem.get('pending');
   if((m=='1'||m=='2')&&(f||Date.now()-mem.get('pendingAt')<36e5)){if(f)showFail(+m);else ask(+m)}
+  else if(m=='1'||m=='2'||(mem.get('both')&&mem.get('both')===(mem.get('order')||'1')&&mem.get('paid')!==mem.get('order')))showBoth(m=='2'?2:1); // уже пробовал раньше
   mem.set('pending','')});
 </script></body></html>
